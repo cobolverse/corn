@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>corn: the one COBOL command</title>
+<meta name="description" content="Build, test, coverage, lint and debug COBOL through a single install.">
+<meta property="og:title" content="corn: the one COBOL command">
+<meta property="og:description" content="Build, test, coverage, lint and debug COBOL through a single install.">
+<meta property="og:image" content="https://cobolverse.github.io/corn/og.png">
+<meta property="og:url" content="https://cobolverse.github.io/corn/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14391f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#install">Skip to the install steps</a>
+
+<header class="field">
+  <div class="wrap label">
+    <h1>corn</h1>
+    <div class="pitch">
+      <p class="lead">The one COBOL command.</p>
+      <p>Build, test, measure, lint and debug through a single install. corn
+      fetches nine open source tools that each do one of those jobs, at
+      versions tested together, and drives them for you.</p>
+      <div class="cmd"><code>curl -fsSL https://cobolverse.github.io/corn/install.sh | sh</code></div>
+    </div>
+  </div>
+
+  <nav class="ear-field" aria-label="The commands">
+    <svg class="husk" viewBox="0 0 300 400" aria-hidden="true" preserveAspectRatio="none">
+      <path fill="#5f9a3c" d="M300 6C190-6 90 40 0 200c90 160 190 206 300 194-90-40-150-110-150-194S210 46 300 6z"/>
+      <path fill="#86bf4f" d="M296 60C200 60 90 110 0 200c90 90 200 140 296 140-70-36-110-84-110-140S226 96 296 60z"/>
+      <path fill="none" stroke="#3f7428" stroke-width="3" d="M10 200C90 110 180 70 280 40M10 200c80 90 170 130 270 160M10 200h170"/>
+    </svg>
+    <div class="ear">
+{{KERNELS}}
+    </div>
+  </nav>
+  <p class="wrap hint">{{COUNT}} commands. Pop one to see a real run.</p>
+</header>
+
+<main>
+<section class="stage" aria-label="What each command prints">
+  <div class="wrap" id="plates">
+{{PLATES}}
+  </div>
+  <p class="wrap fine">Every run above was recorded when this page was built,
+  by <a href="https://github.com/cobolverse/corn/blob/main/site/build.py">running
+  corn {{VERSION}}</a> on
+  <a href="https://github.com/cobolverse/corn/tree/main/examples">two small
+  programs</a>. Nothing is typed in by hand.</p>
+</section>
+
+<section class="wrap two" id="install">
+  <div>
+    <h2>Install it</h2>
+    <p>You need Python 3.11 or newer. The installer copies one file to
+    <code>~/.local/bin</code> and never uses sudo. You can
+    <a href="install.sh">read it</a> first, or just
+    <a href="corn.py">download corn.py</a> and put it on your PATH.</p>
+    <p>The second line may ask for your password: it installs GnuCOBOL and
+    Rust with apt, dnf or brew. Then it builds the nine tools in
+    <code>~/.corn</code>, which takes a minute or two, once.</p>
+    <p>Linux and macOS. On Windows, use WSL.</p>
+  </div>
+  <div class="cmd"><pre><code>curl -fsSL https://cobolverse.github.io/corn/install.sh | sh
+corn setup --system
+corn new shop
+cd shop
+corn ci</code></pre></div>
+</section>
+
+<section class="wrap two">
+  <div>
+    <h2>On every pull request</h2>
+    <p>The same command is a GitHub Action. Lint findings appear on the lines
+    they are about, and the coverage table goes in the job summary.</p>
+    <p>Set the rules in <code>cobpkg.toml</code>, so your computer and CI agree
+    on them.</p>
+  </div>
+  <div>
+    <div class="cmd"><pre><code>steps:
+  - uses: actions/checkout@v7
+  - uses: cobolverse/corn@main</code></pre></div>
+    <div class="cmd"><pre><code>[corn]
+cover-min = 80
+lint-strict = true
+lint-skip = ["cobc/unfinished"]</code></pre></div>
+  </div>
+</section>
+
+<section class="wrap two">
+  <div>
+    <h2>What is inside</h2>
+    <p>corn compiles, tests and lints nothing itself. Each job belongs to a
+    cobolverse tool with its own repository, and this version of corn uses
+    exactly these commits.</p>
+    <h3>What to expect</h3>
+    <ul>
+      <li>Coverage and debugging run your program through cobol2rust, which
+      accepts less COBOL than cobc. If it can't compile yours, building,
+      testing and linting still work.</li>
+      <li>When a linter can't read a program, <code>corn lint</code> says so. It
+      never counts that as clean.</li>
+      <li>It is version {{VERSION}}. Commands may still change.</li>
+    </ul>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Tool</th><th scope="col">Its job</th><th scope="col">Commit</th></tr></thead>
+      <tbody>
+{{TOOLS}}
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer class="field">
+  <p class="wrap"><a href="https://github.com/cobolverse/corn">Source, issues and the full guide on GitHub</a>
+  <a href="https://cobolverse.github.io/">More from the cobolverse</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
