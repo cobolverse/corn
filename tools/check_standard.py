@@ -128,14 +128,6 @@ def run(root: Path = ROOT) -> list[tuple[str, str, list[str]]]:
          [f"no workflow runs '{c}'" for c in std["ci_must_run"]
           if c not in ci_text])
 
-    vend = root / "third_party/cutlass/VENDORED.md"
-    pin = proj.get("toolchain", {}).get("cutlass")
-    vend_problems = []
-    if vend.exists() and pin and pin not in vend.read_text():
-        vend_problems.append("third_party/cutlass/VENDORED.md and project.yaml"
-                             " toolchain.cutlass name different commits")
-    rule("CARS-S3", "vendored code is pinned and recorded", vend_problems)
-
     ruleset = root / ".github/rulesets/main.json"
     rs_problems = []
     if ruleset.exists():

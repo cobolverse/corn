@@ -226,6 +226,13 @@ class LooseFileTest(CornTest):
         self.assertEqual(sorted(p.name for p in self.work.iterdir()),
                          ["one.cbl"])
 
+    def test_a_killed_program_exits_as_in_a_shell(self):
+        """TC-FILE-001"""
+        tool = self.tmp / "crash.py"
+        tool.write_text("import os\nos.kill(os.getpid(), 9)\n")
+        with mock.patch.dict(os.environ, CORN_COBREDUCE=str(tool)):
+            self.assertEqual(self.corn("tool", "cobreduce")[0], 137)
+
     def test_build_writes_the_program_beside_the_source(self):
         """TC-FILE-002"""
         self.assertEqual(self.corn("build", "one.cbl")[0], 0)
@@ -347,6 +354,12 @@ class LintTest(CornTest):
         self.assertIn("bin/demo.cbl: not checked by cobprune: the program"
                       " uses COPY or REPLACE\n", out)
         self.assertNotIn("never used", out)
+
+    def test_a_linter_that_dies_without_a_finding_is_not_clean(self):
+        """TC-LINT-007"""
+        self.answer("cobredef", rc=1, err="panicked at main.rs\n")
+        _, out, _ = self.corn("lint", "bin/demo.cbl")
+        self.assertIn("bin/demo.cbl: not checked by cobredef: panicked", out)
 
     def test_skip_a_tool_or_a_check(self):
         """TC-LINT-008"""

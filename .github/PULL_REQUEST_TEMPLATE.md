@@ -5,7 +5,7 @@
 ## How it was verified
 
 - [ ] `make validate` passes
-- [ ] `make mutation` passes (if `src/lib/` or tests changed)
+- [ ] `make e2e` passes (if `corn.py` changed)
 - [ ] every new or changed behaviour has a test naming its `TC-` case
 - [ ] bug fix: the new test fails without the fix
 

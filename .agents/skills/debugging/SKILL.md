@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: Find the cause of a bug in this COBOL repo, reproduce it as a failing test, fix it, and prove the fix. Use for wrong output, a failing test, an abend, or a bug report.
+description: Find the cause of a bug in corn, reproduce it as a failing test, fix it, and prove the fix. Use for wrong output, a failing test, a tool that breaks under corn, or a bug report.
 ---
 
 # Debugging
@@ -9,39 +9,27 @@ description: Find the cause of a bug in this COBOL repo, reproduce it as a faili
 
 Turn a symptom into a failing test, then a fix that the test proves.
 
-## When to use
-
-A bug report, a failing CI job, a property test failure with a seed, an
-abend (`libcob: error: ...`).
-
 ## Read first
 
-- The spec for the behaviour (`specs/implemented/`): what *should* happen.
-- `docs/GLOSSARY.md` for COBOL terms in error messages.
+- `specs/implemented/corn-cli/SPEC.md`: what *should* happen.
+- `docs/ARCHITECTURE.md`: how corn finds and calls the tools.
 
 ## Procedure
 
-1. **Reproduce.** Get the smallest input that shows it:
-   `echo "4539148803436467" | build/cardchk`, or the seed from a property
-   failure: `PROP_SEED=1234 make property`.
-2. **Decide what's right** from the spec, not from the code. If the spec is
-   silent, stop and ask the person.
-3. **Write the failing test first**: a cutlass `TESTCASE` with the spec case
-   ID (add a new `TC-` row to `TEST-CASES.md` if it's an unlisted case).
-   Run it, watch it fail for the reason you expect.
-4. **Find the cause.** Useful here:
-   - `cobc -x -debug` (the tests already use it): subscript and reference
-     modification checks abend at the faulty statement instead of reading a
-     neighbour's bytes.
-   - `cobc -x -ftrace -ftraceall` and `COB_SET_TRACE=Y`: print each paragraph
-     and statement as it runs.
-   - `python3 third_party/cutlass/cutlass.py tests/unit --emit`: the merged
-     test program, to see exactly what ran.
-   - Look for: PIC sizes that truncate (`PIC 9` holds 0-9), unsigned fields
-     going negative, outputs not reset between calls, off-by-one in
-     reference modification (1-based).
-5. **Fix the cause**, not the symptom. Smallest change that does it.
-6. `make validate`, `make mutation`.
+1. **Reproduce** with the smallest program and `corn doctor`'s output.
+2. **Whose bug is it?** Run the tool without corn, the same way:
+   `corn tool cobcov ...`, or the entry point under `~/.corn/tools/`. If the
+   tool is wrong on its own, open an issue in its repository with the program,
+   what happened and what `cobc` does. corn may then only explain it better.
+3. **Decide what's right** from the spec. If it's silent, ask the person.
+4. **Write the failing test first** with the spec case ID (add a `TC-` row to
+   `TEST-CASES.md` if it's an unlisted case), and watch it fail for the
+   reason you expect.
+5. **Fix the cause.** Usual suspects: an environment variable the tool didn't
+   get (`tool_env`), copybook directories (`Project.includes`), the working
+   directory, an exit status read as the wrong thing, output on the other
+   stream.
+6. `make validate`, `make e2e`.
 
 ## Output
 

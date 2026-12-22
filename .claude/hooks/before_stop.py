@@ -39,8 +39,8 @@ def main() -> int:
     print(json.dumps({
         "decision": "block",
         "reason": ("Files changed since make validate last passed. Run make"
-                   " validate (and make mutation if src/lib or tests"
-                   " changed), then make report, before finishing. If you"
+                   " validate (and make e2e if corn.py changed),"
+                   " then make report, before finishing. If you"
                    " can't, say exactly what is unverified."),
     }))
     return 0

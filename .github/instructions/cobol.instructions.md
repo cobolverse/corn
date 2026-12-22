@@ -1,17 +1,14 @@
 ---
-applyTo: "src/**/*.cbl,src/**/*.cob,src/**/*.cpy,tests/**/*.cbl"
+applyTo: "examples/**"
 ---
 
-# COBOL sources
+# COBOL examples
 
 - Fixed format: indicator in column 7, code in columns 8-72, nothing past 72.
   UPPERCASE COBOL words; lowercase only inside literals and comments.
-- Start each program with the comment block: what it does, its component in
-  `project.yaml`, its spec. Name the file after the `PROGRAM-ID`.
-- `src/lib/` is pure: no DISPLAY, ACCEPT or file I/O, no CALL to `src/app/`
-  (`make check-architecture` enforces both).
-- No `GO TO`. Structured `PERFORM`, `EVALUATE`, scope terminators (`END-IF`).
-- Keep to the portable subset: no `COMP`/`BINARY` and no class conditions in
-  `src/lib/` (cobol2rust, which runs coverage, doesn't support them yet).
-- Set every output field on every call.
-- `make lint` compiles with `cobc -Wall -Werror`: warnings are errors.
+- Start each program with a comment that says what it does.
+- Stay inside what cobol2rust compiles: coverage and debugging run through it.
+- `examples/popcorn` must pass `corn ci`. `examples/burnt` is wrong on
+  purpose; don't fix it.
+- The end-to-end tests and the website use exact line numbers and output from
+  these programs. Run `make e2e` after any change.

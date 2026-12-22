@@ -7,7 +7,7 @@ ARG GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f24
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      gnucobol3 make git python3 python3-yaml python3-jsonschema python3-venv \
+      gnucobol3 rustc cargo make git python3 python3-yaml python3-jsonschema python3-venv \
       pipx shellcheck curl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 

@@ -18,7 +18,7 @@ believe it.
 2. `grep -rn` each changed name across `*.md`, `project.yaml`, `.github/`.
 3. Update each mention. Facts with a source of truth (`project.yaml`) point
    at it instead of repeating it where possible.
-4. Numbers come from a run: give the command (`make mutation` printed 100%).
+4. Numbers come from a run: give the command (`make e2e` printed 11/21).
 5. Generated docs (`docs/architecture.mmd`): `make docs`, never by hand.
 6. `CHANGELOG.md`: a line under Unreleased in the right section (Added,
    Changed, Fixed, Removed, Security).

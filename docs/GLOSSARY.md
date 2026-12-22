@@ -1,58 +1,50 @@
 # Glossary
 
-**88-level (condition name).** A named value of a data item:
-`88 LUHN-OK VALUE "00"` lets code say `IF LUHN-OK` and `SET LUHN-OK TO TRUE`.
+**88-level.** A named condition on a field: `88 PAID VALUE "Y"` allows `IF PAID`.
 
-**Agent run report.** A JSON record of what an agent did in one task
-(`agent-runs/`, `docs/OBSERVABILITY.md`).
-
-**cobc.** The GnuCOBOL compiler. It translates COBOL to C and calls a C compiler.
-
-**cobcov.** cobolverse's COBOL coverage tool.
-
-**Component.** A directory of code with declared dependencies, in
-`project.yaml: architecture.components`.
-
-**Copybook.** A file of COBOL source pulled in with `COPY NAME.`; here, the
-record layouts that programs share (`src/copy/*.cpy`).
+**Annotation.** A message GitHub shows on a line of a pull request.
 
 **CARS.** The cobolverse AI Repository Standard (`STANDARD.md`).
 
-**cutlass.** cobolverse's COBOL unit test framework (`third_party/cutlass`).
+**cobc.** The GnuCOBOL compiler. It translates COBOL to C and calls a C compiler.
 
-**Equivalent mutant.** A code change no input can detect (`x > 9` vs `x >= 9`
-when `x` is always even); not counted in the mutation score.
+**cobcov.** Coverage for COBOL. Compiles with cobol2rust and counts what ran.
 
-**Eval.** A task with an objective grade, for measuring agents on this repo
-(`evals/`, `docs/AGENT-EVALS.md`).
+**cobls.** A COBOL language server; `corn layout` uses its record layouts.
 
-**Fixed format.** Classic COBOL layout: columns 1-6 sequence numbers, 7 an
-indicator (`*` comment, `-` continuation), 8-72 code, 73+ ignored.
+**cobol2rust.** A COBOL to Rust compiler. Coverage and debugging stand on it.
 
-**Golden test.** Compares a program's whole output with a saved file.
+**cobpkg.** The package manager: `cobpkg.toml`, dependencies, build, run, test.
 
-**LINKAGE SECTION.** The data a subprogram receives from its caller
-(`PROCEDURE DIVISION USING ...`).
+**cobprune.** Finds and removes data nothing uses, keeping every byte in place.
 
-**Luhn algorithm.** The mod 10 check-digit scheme on card numbers; catches all
-single-digit errors and most adjacent swaps (not `09` <-> `90`).
+**cobredef.** Finds numbers read through a REDEFINES that didn't put a number there.
 
-**Mutation score.** Killed mutants / (killed + survived).
+**cobreduce.** Shrinks a program that shows a bug to the smallest that still does.
 
-**Paragraph.** A named block of COBOL statements, run with `PERFORM`.
+**cobrewind.** The time-travel debugger: records a run, then goes both ways.
 
-**PIC (PICTURE).** A field's type and size: `PIC 9(4)` is four decimal digits,
-`PIC X(32)` 32 characters. Values that don't fit are truncated silently.
+**COMP-3.** Packed decimal: two digits a byte, the sign in the last half byte.
 
-**Property test.** Checks an invariant over many random inputs.
+**Copybook.** A file of COBOL source pulled in with `COPY NAME.`
 
-**Protected path.** A path agents may not change without a person's approval
-(`project.yaml: protected_paths`).
+**cutlass.** The unit test framework; its suites are `.cut` files.
 
-**Reference modification.** A substring: `LUHN-NUMBER(5:1)` is the 5th
-character (1-based).
+**End-to-end test.** corn with the real tools (`make e2e`).
 
-**Spec / test case ID.** A spec in `specs/` lists cases like `TC-LUHN-007`;
-the test proving a case names it.
+**Fixed format.** Code in columns 8 to 72, as on a punched card.
 
-**Subprogram.** A COBOL program run with `CALL`, ending in `GOBACK`.
+**Lcov, Cobertura.** Coverage file formats that other services read.
+
+**Package.** A directory with a `cobpkg.toml`.
+
+**Pin.** The exact commit of a tool that this version of corn uses.
+
+**REDEFINES.** Two descriptions of the same bytes.
+
+**Spec / test case ID.** A spec lists cases like `TC-LINT-007`; the test that
+proves one names it.
+
+**Stand-in.** A small script that plays a tool in the unit tests.
+
+**Suite.** A `.cut` file: tests that are merged into the program they test.

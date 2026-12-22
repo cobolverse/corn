@@ -11,4 +11,4 @@ its title or a comment, and `make check-specs` fails until every ID has one.
 
 ## Properties
 
-Invariants that hold for all inputs, for the property tests.
+Invariants that hold for all inputs.

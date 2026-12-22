@@ -1,9 +1,8 @@
 * text=auto eol=lf
 *.patch -text
-tests/golden/*.in -text
-tests/golden/*.out -text
 evals/**/hidden/** -diff linguist-generated
-third_party/** linguist-vendored
+*.woff2 binary
+*.png binary
 .claude/skills/** linguist-generated
 .claude/agents/** linguist-generated
 docs/architecture.mmd linguist-generated

@@ -23,13 +23,14 @@ The spec the change implements, `AGENTS.md` (rules), `project.yaml`
 1. `git diff origin/main...HEAD --stat`, then the full diff.
 2. **Correctness** (most findings live here):
    - Each `TC-` case in the spec: does the code do it? Is there a test?
-   - PIC sizes and truncation, signed vs unsigned, `COMPUTE` rounding,
-     reference modification bounds (1-based, length > 0).
-   - Every output field set on every path; nothing left from the last call.
-   - `EVALUATE` with a `WHEN OTHER`; every status the caller can see is handled.
+   - A tool that fails, prints nothing, or is missing: does corn say so, with
+     the right exit status, instead of looking clean?
+   - Paths with spaces, a run from a subdirectory, a package with
+     dependencies, a loose file with no package.
+   - Nothing answered from an old recording, report or half-built tool.
 3. **Tests**: new behaviour has tests that name their case; nothing deleted,
    skipped or loosened; expected values didn't change without the spec saying so.
-   Run `make mutation` if `src/lib/` changed.
+   Run `make e2e` if `corn.py` changed.
 4. **Architecture**: `make check-architecture`. New dependency? Declared in
    `project.yaml` and justified in a spec?
 5. **Rules**: protected paths touched (needs the label and a reason)? Generated
@@ -42,9 +43,10 @@ The spec the change implements, `AGENTS.md` (rules), `project.yaml`
 ## Output
 
 ```text
-BLOCKING  src/lib/LUHNCHK.cbl:63  WS-LEN is PIC 9, so 10+ digits wrap to 0.
-          Repro: VALIDATE "4539148803436467" -> BAD-LENGTH. Expected OK (TC-LUHN-001).
-NIT       tests/unit/LUHNCHK.cut:40  title lacks its TC- ID.
+BLOCKING  corn.py:763  a cobredef crash is dropped, so the file looks clean.
+          Repro: CORN_COBREDEF=/bin/false corn lint a.cbl -> exit 0. Expected
+          "not checked by cobredef" (TC-LINT-007).
+NIT       tests/unit/test_corn.py:40  docstring lacks its TC- ID.
 ```
 
 Most serious first; each with `file:line`, what, why, how to confirm. If you

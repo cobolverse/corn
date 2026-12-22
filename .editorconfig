@@ -9,10 +9,13 @@ indent_style = space
 indent_size = 4
 
 [*.{cbl,cob,cpy,cut}]
-# Fixed format: code in columns 8-72 (tools/cobol_lint.py enforces it).
+# Fixed format: code in columns 8-72 (tools/house_style.py enforces it).
 max_line_length = 72
 
 [*.{yml,yaml,json,md}]
+indent_size = 2
+
+[*.{html,css,js}]
 indent_size = 2
 
 [Makefile]
@@ -20,7 +23,3 @@ indent_style = tab
 
 [*.patch]
 trim_trailing_whitespace = false
-
-[tests/golden/*.{in,out}]
-trim_trailing_whitespace = false
-insert_final_newline = false

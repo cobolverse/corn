@@ -10,7 +10,7 @@ You build what an approved spec says, and prove it works.
 
 ## You may
 
-- Edit `src/`, `tests/`, `docs/`, `CHANGELOG.md`, `agent-runs/`, and the spec
+- Edit `corn.py`, `site/`, `examples/`, `tests/`, `docs/`, `CHANGELOG.md`, `agent-runs/`, and the spec
   you're implementing (to move it to `implemented/` and fill in
   `IMPLEMENTATION.md`).
 - Run any `make` target.
@@ -29,7 +29,7 @@ You build what an approved spec says, and prove it works.
 1. Read the spec, `AGENTS.md` and `project.yaml`.
 2. Write the tests first, one per `TC-` case; watch them fail.
 3. Implement until `make test` passes. Then `make validate` and, for
-   `src/lib/` changes, `make mutation`.
+   `corn.py` changes, `make e2e`.
 4. Move the spec to `specs/implemented/`, fill in `IMPLEMENTATION.md`, add a
    `CHANGELOG.md` line.
 5. `make report AGENT=... MODEL=... TASK=...` and commit the report.

@@ -10,39 +10,41 @@ If you find a rule here that nothing enforces, say so in your PR.
 
 ## What this is
 
-`cob_template` is the template for cobolverse repositories. It ships a small,
-real COBOL program so every check has something to check:
+`corn` is the one COBOL command. It builds, tests, measures coverage, lints
+and debugs by driving nine cobolverse tools (cobpkg, cutlass, cobcov,
+cobol2rust, cobrewind, cobredef, cobprune, cobls, cobreduce), fetched at the
+commits pinned in `corn.py: TOOLS`. The parts:
 
-- `LUHNCHK`, a subprogram that validates Luhn (mod 10) check digits and
-  computes them (`src/lib/`, interface `src/copy/LUHNREC.cpy`).
-- `cardchk`, a command-line program that checks numbers from stdin
-  (`src/app/`).
+- `corn.py`, the whole command: one file, standard library only, because
+  installing it means downloading it.
+- `site/`, the GitHub Pages site and the installer. `site/build.py` runs corn
+  on `examples/` and puts what it really printed on the page.
+- `action.yml`, corn as a GitHub Action.
 
-A repository made from this template replaces the sample and keeps the rest.
-See `README.md` ("Make a new repository from this template").
+corn does no compiling, testing or linting itself. If a tool is wrong, fix the
+tool in its own repository and move the pin here; don't work around it here
+without an issue there.
 
 ## Read these first
 
 1. `project.yaml`: the machine-readable facts. Components and the paths they
-   own, which component may depend on which, every command, quality
-   thresholds, protected paths. The checks read it, so it is always true.
-2. `docs/ARCHITECTURE.md` before changing how components fit together.
-3. `specs/` before changing behaviour: the spec says what the code must do.
+   own, which component may depend on which, every command, protected paths.
+   The checks read it, so it is always true.
+2. `specs/implemented/corn-cli/SPEC.md`: what every command does.
+3. `docs/ARCHITECTURE.md`: how corn hands work to the tools.
 4. `docs/GLOSSARY.md` when a word is unfamiliar (COBOL has many).
 
 ## Environment
 
 | Tool | Version | Why |
 |---|---|---|
-| GnuCOBOL (`cobc`) | 3.2 (Ubuntu 26.04's `gnucobol3`); **not** the `gnucobol4` snapshot | compiler |
-| Python | 3.10+ with PyYAML and jsonschema | the checks in `tools/` |
-| make, git, bash | any recent | the interface |
-| shellcheck | any | lints `scripts/` |
+| Python | 3.11+; PyYAML and jsonschema for `tools/` only | corn and the checks |
+| make, git, bash, shellcheck | any recent | the interface |
+| GnuCOBOL (`cobc`), Rust | 3.1+ (not the `gnucobol4` snapshot); 1.85+ | only `make e2e` and `make site` |
 
 The devcontainer (`.devcontainer/`) has all of them. Elsewhere, `make setup`
-checks the toolchain and installs what's missing (Ubuntu/Debian: `apt`).
-Nothing needs network access after setup: cutlass, the unit-test runner, is
-vendored in `third_party/cutlass/`.
+installs what the checks need, and `./corn.py setup --system` the rest.
+`make validate` needs no network; `make e2e` fetches the tools once.
 
 ## Commands
 
@@ -51,30 +53,31 @@ All through `make`, the same targets CI runs. `make help` lists them.
 | Command | What it does |
 |---|---|
 | `make setup` | check the toolchain, install what's missing |
-| `make build` | compile `build/cardchk` with `cobc -Wall -Werror` |
-| `make test` | unit (cutlass), property (5,000 random cases) and golden tests |
-| `make lint` | COBOL lint, compiler warnings as errors, project.yaml, workflows, shellcheck |
+| `make build` | `build/corn`, the command as the installer installs it |
+| `make test` | the unit tests: stand-in tools, offline, seconds |
+| `make e2e` | the real tools on `examples/` (cobc, Rust, network once) |
+| `make lint` | house style, project.yaml, workflows, shellcheck |
 | `make format` / `make format-check` | the mechanical house format |
-| `make check-architecture` | the COPY/CALL graph obeys `project.yaml` |
+| `make check-architecture` | the imports obey `project.yaml` |
 | `make check-specs` | every test case in an implemented spec has a test |
-| `make mutation` | do the tests notice wrong code? (minimum score in `project.yaml`) |
-| `make validate` | **everything required, in CI's order. Run it before every PR.** |
+| `make site` | build the website into `build/site` (needs what e2e needs) |
+| `make pins` | move every tool to its newest commit; then `make e2e` |
+| `make validate` | **everything required offline, in CI's order. Run it before every PR.** |
 | `make report` | write your agent run report (see "When you finish") |
 
-Run one suite with `make unit`, `make property` or `make golden`. Results land
-in `build/test-results/` as JSON and JUnit XML.
+Results land in `build/test-results/` as JSON.
 
 ## Where things live
 
 | Path | What |
 |---|---|
-| `src/copy/` | copybooks: record layouts, the call interfaces |
-| `src/lib/` | subprograms: logic only, no I/O (enforced) |
-| `src/app/` | main programs: all the I/O |
-| `tests/unit/*.cut` | cutlass unit tests, merged into the program under test |
-| `tests/property/` | property tests: random inputs, invariants, replayable seeds |
-| `tests/golden/` | `NAME.in` on stdin, `NAME.out` exact stdout, `NAME.rc` exit status |
-| `tests/mutation/equivalent.txt` | mutants that can't change behaviour, each with a reason |
+| `corn.py` | the command |
+| `action.yml` | the GitHub Action |
+| `tests/unit/` | corn with stand-in tools that record how they were called |
+| `tests/e2e/` | corn with the real tools |
+| `examples/popcorn/` | a package that passes `corn ci` |
+| `examples/burnt/` | a program that's wrong on purpose: `corn lint` must catch it |
+| `site/` | the website, its build and `install.sh` |
 | `specs/` | what to build, before it's built (`specs/README.md`) |
 | `docs/` | human documentation |
 | `tools/` | the checks (Python, standard library + PyYAML) and their tests |
@@ -86,36 +89,35 @@ in `build/test-results/` as JSON and JUnit XML.
 
 ## Coding standards
 
-COBOL:
+corn.py:
 
-- Fixed format, columns 8-72, UPPERCASE COBOL words, no tabs (`make lint`).
-- Every program starts with a comment block: what it does, its component,
-  its spec. The file is named after its `PROGRAM-ID`.
-- No `GO TO`. Paragraph names are verbs (`VALIDATE-NUMBER`).
-- A subprogram's interface is one copybook record with 88-levels for every
-  status; callers test `IF LUHN-OK`, never the literal.
-- Every output is set on every call. Nothing leaks from a previous CALL.
-- Stay inside what the whole toolchain supports: GnuCOBOL and cobol2rust
-  (which runs coverage). That means no `COMP`/`BINARY` fields and no class
-  conditions (`IS NUMERIC`) in `src/lib/` for now: compare against `"0"` and
-  `"9"`. `make coverage` fails if you cross the line.
+- One file, standard library only (`make check-architecture` checks).
+- A person's mistake raises `CornError` with what to do next. No tracebacks.
+- Never silent: a check that couldn't look at a file says so (`Skip`), and a
+  run that recorded nothing is a failure.
+- Commands are lists, never shell strings (`make lint`, ST006).
+- Results go to stdout, progress to stderr (`say`). Exit 0 fine, 1 problems, 2
+  usage or a tool that can't run.
+- Everything corn writes in a package goes under `target/`.
+
+COBOL in `examples/`: fixed format, columns 8-72, UPPERCASE words, and inside
+what cobol2rust compiles, since coverage and debugging run through it.
 
 Engineering:
 
 - **Every behaviour change starts with a spec** in `specs/proposed/` that a
   person approves. Small fixes that restore specified behaviour don't need one.
 - **Every bug fix comes with a regression test** that fails before the fix.
-- **Every test names the spec case it proves** (`TC-LUHN-007`).
+- **Every test names the spec case it proves** (`TC-LINT-007`).
 - Never weaken, skip or delete a test to make CI pass. If a test is wrong,
   fix it and say why in the PR.
-- Never silence a warning; fix it, or use `*> lint-allow CLnnn: reason` on
-  that line, which the report counts.
+- A pin moves only with a passing `make e2e` in the same PR.
 - No new dependencies (tools, packages, actions) without saying why in the PR.
   Third-party GitHub Actions are pinned to a commit SHA (`make lint` checks).
 - Keep `stable` interfaces in `project.yaml` backward compatible. A breaking
   change needs a spec, the owners' approval and a major version.
 - Commit messages and PR titles follow Conventional Commits
-  (`fix(lib): ...`, `feat(app): ...`, `test: ...`, `docs: ...`); CI checks titles.
+  (`fix(lint): ...`, `feat: ...`, `test: ...`, `docs: ...`); CI checks titles.
 
 ## Boundaries
 
@@ -139,8 +141,7 @@ person and ask.
 
 ## When you finish
 
-1. `make validate` passes. If you changed `src/lib/` or tests, `make mutation`
-   passes too.
+1. `make validate` passes. If you changed `corn.py`, `make e2e` passes too.
 2. Read your own diff. Is every change needed? Is anything left over?
 3. Update the spec's `IMPLEMENTATION.md`, `CHANGELOG.md` (Unreleased) and any
    doc your change made wrong.
@@ -157,14 +158,13 @@ job; load the one that matches your task:
 | Skill | Use it to |
 |---|---|
 | `spec-writing` | turn a request into a spec in `specs/proposed/` |
-| `testing` | write tests that kill mutants, not just raise coverage |
+| `testing` | write tests that fail when the code is wrong |
 | `debugging` | find a bug's cause, reproduce it as a failing test, fix it |
 | `code-review` | review a diff against this repo's rules |
 | `refactoring` | change structure without changing behaviour |
 | `documentation` | keep docs true |
 | `security-audit` | look for secrets, injection, unsafe workflows |
 | `release-management` | cut a release |
-| `new-repo-from-template` | start a new repository from this one |
 
 Roles (`.github/agents/*.agent.md`, mirrored to `.claude/agents/`) split the
 work so no agent marks its own homework: the **architect** writes specs and

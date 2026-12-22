@@ -15,14 +15,15 @@ A release whose version, notes and artifacts are true and verifiable.
 2. Pick the version from `CHANGELOG.md` Unreleased (Semantic Versioning):
    a breaking change to a `stable` interface in `project.yaml` → major;
    new behaviour → minor; fixes only → patch.
-3. In a PR: rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new
+3. In a PR: set `__version__` in `corn.py` (the release checks it against the
+   tag), rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new
    empty Unreleased above it, update the compare links. Merge it.
 4. **A person pushes the tag** (`git tag -s vX.Y.Z && git push origin vX.Y.Z`):
    releasing is outward-facing, so agents prepare and people publish.
 5. `release.yml` re-runs `make validate`, builds, writes an SPDX SBOM, signs
    SLSA build provenance and publishes the release with the CHANGELOG section.
 6. Verify: `gh release view vX.Y.Z` and
-   `gh attestation verify cardchk-linux-x64.tar.gz -R cobolverse/cob_template`.
+   `gh attestation verify corn.py -R cobolverse/corn`.
 
 ## Output
 

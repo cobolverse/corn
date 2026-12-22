@@ -79,7 +79,7 @@ from `standard.yaml`) or by CI, as noted. "SHOULD" rules are reviewed.
 - **CARS-S2** MUST: secret scanning over the full history (gitleaks), static
   analysis, dependency and misconfiguration scanning, dependency review on PRs.
 - **CARS-S3** MUST: third-party actions pinned to commit SHAs; workflows start
-  from `permissions: contents: read`; vendored code records its source commit;
+  from `permissions: contents: read`; fetched code is pinned to its commit;
   Dependabot updates actions and the devcontainer.
 - **CARS-S4** MUST: protected paths in `project.yaml`, owned in CODEOWNERS; a PR
   changing them fails CI without a maintainer's label.

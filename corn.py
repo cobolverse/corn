@@ -724,7 +724,7 @@ def lint_cobredef(path: Path, project: Project):
             found.append(Finding(show(m["file"]), int(m["line"]),
                                  int(m["col"]), m["sev"], m["msg"],
                                  "cobredef", m["code"]))
-    if r.returncode not in (0, 1):
+    if r.returncode not in (0, 1) or (r.returncode and not found):
         return found, [Skip(show(path), "cobredef", first_line(r.stderr))]
     return found, []
 

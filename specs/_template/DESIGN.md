@@ -8,7 +8,7 @@ same PR, and `make check-architecture` will insist.)
 
 ## Interfaces
 
-Record layouts, CALL interfaces, command-line formats. Show the copybook.
+Command lines, settings, file formats, what is asked of each tool.
 
 ## Alternatives considered
 

@@ -1,5 +1,5 @@
 {
-  "name": "cob_template",
+  "name": "corn",
   "build": { "dockerfile": "Dockerfile" },
   "postCreateCommand": "make setup",
   "remoteUser": "vscode",

@@ -1,38 +1,34 @@
 # Product
 
-## What cob_template is for
+## The problem
 
-Every new cobolverse repository starts from this template, so that any coding
-agent (or person) who opens one finds the same things in the same places:
-`AGENTS.md`, `project.yaml`, `make validate`, specs, skills, and CI that is the
-final word on whether a change is correct.
+The cobolverse has a package manager, a test framework, a coverage tool, two
+linters, a time-travel debugger, a language server and a program shrinker. Each
+is good at its job and lives in its own repository, with its own language, build
+and options. Using all of them meant nine checkouts, two Rust builds and
+knowing which environment variable points cobcov at cobol2rust.
 
-Three goals, from the request that started it:
+## What corn is for
 
-1. **Easy for an agent to understand.** Facts live in `project.yaml` and are
-   checked against the code, so they can't drift. `AGENTS.md` is the
-   onboarding; skills are the procedures.
-2. **Hard for an agent to break.** Architecture rules, protected paths,
-   warnings-as-errors, pinned actions and the ruleset on `main` are enforced
-   by tools, not by asking nicely.
-3. **Straightforward to prove a change correct.** One command (`make validate`)
-   runs what CI runs. Tests trace to spec cases, mutation testing shows the
-   tests would catch wrong code, and every agent writes a run report.
+One install and one command, so that a person with a COBOL program can go
+from nothing to a checked, tested, measured and debuggable package in a few
+minutes. In order of importance:
 
-## The sample program
-
-`cardchk` and `LUHNCHK` check Luhn (mod 10) check digits: card numbers, IMEIs,
-account numbers. It is small enough to read in five minutes and real enough
-that every check (architecture, mutation, property tests, coverage, evals) has
-something true to say about it. Replace it when you make a repository.
+1. **It works the first time.** `corn setup --system` leaves nothing to do by
+   hand, and `corn doctor` says what is missing and why it matters.
+2. **It tells the truth.** A check that couldn't look at a program says so. A
+   debugger never answers from an old recording.
+3. **It stays out of the way.** The tools' own options and output come
+   through. `corn tool NAME` runs any of them directly.
 
 ## Who uses it
 
-- People starting a new cobolverse repository.
-- Coding agents working in any repository made from it.
-- People comparing coding agents on the same tasks (`evals/`).
+- People writing COBOL with GnuCOBOL, on their own computer.
+- CI, through `corn ci` and the GitHub Action.
+- Coding agents, which get one command to learn and one list of findings
+  (`corn lint --format json`).
 
 ## Out of scope
 
-Application frameworks, deployment, hosting. The template is about how a
-repository is worked on, not what it runs.
+Compiling, testing, linting or debugging in corn itself: improvements go into
+the tool that does the job. IBM and Micro Focus compilers. An editor.

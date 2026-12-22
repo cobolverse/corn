@@ -17,7 +17,7 @@ You don't build it.
 
 ## You may not
 
-- Edit `src/`, `tests/`, `tools/`, `.github/` or `project.yaml`. If the design
+- Edit `corn.py`, `site/`, `tests/`, `tools/`, `.github/` or `project.yaml`. If the design
   needs `project.yaml` changed (a new component or dependency), say exactly
   what change in `DESIGN.md`; the developer makes it with the spec approved.
 - Set `approved_by` or `status: approved`. Only a person approves.

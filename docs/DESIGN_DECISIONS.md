@@ -1,76 +1,55 @@
 # Design decisions
 
 Short architecture decision records. Newest last; never rewrite an accepted
-one, supersede it.
+one, supersede it. The repository's own rules (make as the only interface,
+facts in `project.yaml`, one source for agent roles) are
+[cob_template's](https://github.com/cobolverse/cob_template/blob/main/docs/DESIGN_DECISIONS.md)
+and apply here too.
 
-## ADR-001: Make is the only interface
+## ADR-001: Drive the tools, don't reimplement them
 
-**Status:** accepted, 2026-12-20
+**Status:** accepted, 2026-12-22
 
-Every action a person, an agent or CI takes is a `make` target, listed in
-`project.yaml: commands`. CI runs the same targets. An agent never has to work
-out how to build or test, and "passes locally" means "passes in CI".
-Alternatives: `just` (one more tool to install), per-language commands (every
-repository different).
+corn could have had its own test runner or its own warnings. It would then
+have been the tenth tool, and the worst at each job. It only decides which tool
+runs, on what, with which settings, and what the exit status means.
 
-## ADR-002: Facts in project.yaml, checked against the code
+## ADR-002: One Python file, no dependencies
 
-**Status:** accepted, 2026-12-20
+**Status:** accepted, 2026-12-22
 
-Architecture, commands, thresholds and protected paths live in one YAML file
-with a JSON Schema. The checks read it, so it can't drift from the code
-without CI failing. Prose docs explain; they are not the source of truth.
+Seven of the nine tools are Python, so Python is needed anyway. One file with
+only the standard library can be installed with `curl`, read in one sitting,
+and never conflicts with another package. Python 3.11 is the minimum because
+that is where `tomllib` arrived. Alternatives: a Rust binary (needs a build or
+a release per platform to run Python scripts), a pip package (virtual
+environments, for a COBOL programmer).
 
-## ADR-003: Mutation testing is a required check
+## ADR-003: Pin every tool to a commit, and fetch on first use
 
-**Status:** accepted, 2026-12-20
+**Status:** accepted, 2026-12-22
 
-Coverage shows code ran; mutation testing shows the tests would notice it
-being wrong, which is the question that matters for AI-written tests. No
-mutation tool supports COBOL, so `tools/mutate.py` implements the common
-operators (relational, arithmetic, logical, literal, statement deletion).
-On the sample it found five real gaps the first tests missed.
+The tools release separately and some have no releases. A corn version names
+one commit of each, and `make e2e` proves that set works. Fetching on first
+use keeps `corn new` and `corn test` free of Rust. Alternatives: vendoring
+(nine repositories in one), submodules (corn stops being one file), newest
+`main` (a different corn every day).
 
-## ADR-004: Vendor cutlass, fetch cobcov
+## ADR-004: Coverage and debugging come from cobol2rust, and corn says so
 
-**Status:** accepted, 2026-12-20
+**Status:** accepted, 2026-12-22
 
-cutlass is one dependency-free Python file used by every test run, so it is
-vendored with its commit recorded (offline, reproducible). cobcov needs Rust
-and cobol2rust, so the coverage job installs it with its pinned GitHub Action
-and local runs are optional.
+cobcov and cobrewind both work by compiling with cobol2rust, which accepts
+less COBOL than cobc. corn doesn't hide that: the failure names the setting
+that turns coverage off in `corn ci`, and lint, build and test never depend on
+it.
 
-## ADR-005: Stay in the portable COBOL subset in src/lib
+## ADR-005: End-to-end tests with the real tools instead of mutation testing
 
-**Status:** accepted, 2026-12-20
+**Status:** accepted, 2026-12-22
 
-Coverage runs the code through cobol2rust, which doesn't support `COMP`
-fields or class conditions yet. The library avoids both, so the same code runs
-on GnuCOBOL and cobol2rust. Revisit when cobol2rust supports them.
-
-## ADR-006: Agent instructions are not a security boundary
-
-**Status:** accepted, 2026-12-20
-
-`AGENTS.md` asks; CI, the ruleset, CODEOWNERS and hooks enforce. Every rule
-that matters has an enforcing check named next to it, and the guard hook only
-exists to make an agent stop and ask before CI would fail it anyway.
-
-## ADR-007: One source for agent roles and skills
-
-**Status:** accepted, 2026-12-20
-
-Copilot reads `.github/agents/` and `.agents/skills/`; Claude Code reads
-`.claude/`. `tools/sync_agents.py` generates the Claude copies, and
-`make check-standard` fails if they're stale. No symlinks, which break on
-Windows checkouts.
-
-## ADR-008: GnuCOBOL 3.2 on Ubuntu 26.04
-
-**Status:** accepted, 2026-12-20
-
-The devcontainer and every CI job run Ubuntu 26.04, whose `gnucobol3`
-package is GnuCOBOL 3.2. One plain `apt install gnucobol3` gives the same
-compiler everywhere, with no PPA or source build, and 26.04 is the current
-LTS (`ubuntu-latest` on GitHub). `make setup` refuses anything older than
-3.2, and anything from the `gnucobol4` development snapshot.
+cob_template asks for mutation testing as a SHOULD (CARS-Q4), with a tool that
+mutates COBOL. corn is Python glue, and its risk is a wrong assumption about a
+tool, which a mutant can't show and a stand-in can't either. So the required
+second gate is `make e2e`, with exact expectations on planted bugs. Adding
+mutmut is still open.

@@ -30,7 +30,7 @@
         "do_not_enforce_on_create": true,
         "required_status_checks": [
           { "context": "validate (format, lint, architecture, specs, standard, build, test)", "integration_id": 15368 },
-          { "context": "mutation (tests catch wrong code)", "integration_id": 15368 },
+          { "context": "end to end (the real tools, at the pinned commits)", "integration_id": 15368 },
           { "context": "pull request (title, protected paths, agent report)", "integration_id": 15368 },
           { "context": "secrets (gitleaks, full history)", "integration_id": 15368 },
           { "context": "dependency-review", "integration_id": 15368 }

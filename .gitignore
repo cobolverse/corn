@@ -1,5 +1,7 @@
 build/
 .cobcov/
+.cobpkg/
+target/
 __pycache__/
 *.pyc
 .env
@@ -7,5 +9,4 @@ __pycache__/
 *.pem
 *.key
 .eval-result.json
-/src/**/.cutlass-*
-/tests/**/.cutlass-*
+.cutlass-*

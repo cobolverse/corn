@@ -8,11 +8,10 @@ Humans and agents follow the same process and pass the same checks.
 2. **Set up**: open the devcontainer, or `make setup` (`docs/DEVELOPMENT.md`).
 3. **Branch** from `main`. Commits and the PR title follow
    [Conventional Commits](https://www.conventionalcommits.org):
-   `fix(lib): ...`, `feat(app): ...`, `test: ...`, `docs: ...`.
+   `fix(lint): ...`, `feat: ...`, `test: ...`, `docs: ...`.
 4. **Test first.** Every test names the spec case it proves; every bug fix adds
    a test that failed before it (`docs/TESTING.md`).
-5. **`make validate`** before you push. If you changed `src/lib/` or tests,
-   `make mutation` too.
+5. **`make validate`** before you push. If you changed `corn.py`, `make e2e` too.
 6. **Update** `CHANGELOG.md` (Unreleased), the spec's `IMPLEMENTATION.md`, and
    any doc your change made wrong.
 7. **Open a PR** with the template. Agents add their run report

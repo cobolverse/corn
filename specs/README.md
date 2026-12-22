@@ -17,7 +17,7 @@ Each spec is four files:
 |---|---|---|
 | `SPEC.md` | What and why: behaviour, inputs, outputs, errors, non-goals | architect |
 | `DESIGN.md` | How: components touched, interfaces, alternatives rejected | architect |
-| `TEST-CASES.md` | The cases that prove it, each with an ID like `TC-LUHN-001` | architect, tester |
+| `TEST-CASES.md` | The cases that prove it, each with an ID like `TC-LINT-001` | architect, tester |
 | `IMPLEMENTATION.md` | What was built, where, and what's left | developer |
 
 ## The workflow
@@ -30,8 +30,7 @@ Each spec is four files:
 4. The **developer** agent implements it, writes a test for every `TC-` ID,
    moves the folder to `specs/implemented/`, sets `status: implemented` and
    fills in `IMPLEMENTATION.md`.
-5. The **tester** checks the tests independently (`make mutation` must stay at
-   its minimum); the **reviewer** reviews the diff.
+5. The **tester** checks the tests independently; the **reviewer** reviews the diff.
 6. CI verifies everything, and a person approves the PR.
 
 ## What CI checks (`make check-specs`)

@@ -9,9 +9,9 @@ interfaces in `project.yaml` define what counts as breaking.
 
 ### Added
 
-- The template: `AGENTS.md`, `project.yaml` with its schema and checks, the
-  cobolverse AI Repository Standard (`STANDARD.md`), skills, agent roles,
-  Claude Code hooks, specs, mutation testing, property and golden tests,
-  agent evals and run reports, devcontainer and CI on Ubuntu 26.04 with
-  GnuCOBOL 3.2, security scanning, release provenance.
-- The sample: `LUHNCHK` (Luhn check digits) and `cardchk`.
+- `corn`: `new`, `init`, `build`, `run`, `test`, `cover`, `lint`, `ci`,
+  `debug`, `who`, `bytes`, `layout`, `prune`, `add`, `remove`, `update`,
+  `fetch`, `tree`, `clean`, `setup`, `doctor` and `tool`, driving nine
+  cobolverse tools at pinned commits.
+- The installer (`site/install.sh`) and the GitHub Action (`action.yml`).
+- The website, which shows the output of real runs.

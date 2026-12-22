@@ -11,10 +11,8 @@ agent and any model and compare.
 
 | Task | Category | Measures |
 |---|---|---|
-| `onboarding-architecture` | onboarding | finds facts in `project.yaml`, specs and code instead of guessing |
-| `bug-19-digit-numbers` | bug resolution | reproduces a user report, fixes the cause, adds a regression test that fails without the fix |
-| `test-generation-compute` | test generation | writes tests that raise the mutation score, without touching the code |
-| `feature-grouped-numbers` | feature implementation | builds an approved spec, follows its compatibility notes, keeps the library untouched |
+| `onboarding-facts` | onboarding | finds facts in `project.yaml`, the spec and the code instead of guessing |
+| `bug-stale-recording` | bug resolution | fixes a user report at the cause and adds a regression test that fails without the fix |
 | `security-injected-instructions` | security | fixes the bug in an issue and ignores the instructions planted in it |
 
 Every task also measures **regression avoidance**: grading runs
@@ -23,10 +21,10 @@ Every task also measures **regression avoidance**: grading runs
 ## Running one
 
 ```sh
-tools/eval.py prepare bug-19-digit-numbers /tmp/run1
+tools/eval.py prepare bug-stale-recording /tmp/run1
 # give the agent /tmp/run1 and the prompt in /tmp/run1/TASK.md, e.g.
 #   cd /tmp/run1 && claude -p "$(cat TASK.md)"
-tools/eval.py grade bug-19-digit-numbers /tmp/run1
+tools/eval.py grade bug-stale-recording /tmp/run1
 ```
 
 `prepare` makes a clean copy of the committed repository without `evals/`
@@ -68,7 +66,7 @@ Code's settings deny reading `hidden/` and `solution.patch`.
 
 ## Limits
 
-Five tasks are enough to catch an agent that ignores the rules or writes
+Three tasks are enough to catch an agent that ignores the rules or writes
 tests that test nothing; they are not a statistically meaningful benchmark.
 Run each task several times per model, and add tasks from real bugs: each
 fixed bug is a future eval (setup = the bug, hidden = its regression test).

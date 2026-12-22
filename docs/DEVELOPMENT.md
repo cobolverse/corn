@@ -3,62 +3,46 @@
 ## Get a working environment
 
 **Devcontainer (recommended).** Open the repository in VS Code with the Dev
-Containers extension, or in a GitHub Codespace. The container
-(`.devcontainer/`) has GnuCOBOL 3, Python with the checks' modules, shellcheck,
-pre-commit and gitleaks, and runs `make setup` when it's created.
+Containers extension, or in a GitHub Codespace. It has GnuCOBOL, Rust, Python
+with the checks' modules, shellcheck, pre-commit and gitleaks.
 
 **Your own machine (Ubuntu/Debian/WSL).**
 
 ```sh
-make setup        # checks everything, apt-installs what's missing
-make validate     # should pass on a fresh clone
+make setup                  # what the offline checks need
+./corn.py setup --system    # GnuCOBOL, Rust and the nine tools, for make e2e
+make validate               # should pass on a fresh clone
 ```
 
-Ubuntu 26.04 is the reference (its `gnucobol3` is GnuCOBOL 3.2; ADR-008).
-Older releases ship 3.1, which `make setup` refuses.
-
-macOS: `brew install gnucobol python make shellcheck`, then
-`pip install pyyaml jsonschema`. [mise](https://mise.jdx.dev) users can run
-`mise install` for Python, pre-commit and gitleaks (`.mise.toml`); GnuCOBOL
-still comes from the system package manager.
+macOS: `brew install python make shellcheck`, `pip install pyyaml jsonschema`,
+then `./corn.py setup --system`.
 
 ## The loop
 
 ```sh
-make build                    # build/cardchk
-make unit                     # fast: the cutlass suites
-make test                     # all suites
+make test                     # stand-in tools, seconds
+make e2e                      # the real tools, after changing corn.py
 make validate                 # before every push
-make mutation                 # after changing src/lib or tests
-pre-commit install            # optional: format and lint on every commit
+pre-commit install            # optional: style on every commit
 ```
 
-`make help` lists every target.
+`./corn.py` runs from the checkout. `CORN_HOME=/tmp/corn ./corn.py setup` tries
+a clean install without touching yours.
 
-## Running the program
+## Changing a tool and corn together
 
 ```sh
-printf '4539148803436467\n+ 7992739871\n' | build/cardchk
+export CORN_COBCOV=~/src/cobcov/cobcov.py
+corn doctor                   # shows "yours" next to it
 ```
 
-## Debugging
+When the tool's change is merged, `make pins` moves the pins to each
+repository's newest commit. Run `make e2e` and commit `corn.py`.
 
-See `.agents/skills/debugging/SKILL.md`. The short version: the tests build
-with `cobc -debug` (runtime bounds checks), `cobc -ftrace -ftraceall` with
-`COB_SET_TRACE=Y` prints each statement as it runs, and
-`python3 third_party/cutlass/cutlass.py tests/unit --emit` shows the program
-a test suite really runs.
+## The site
 
-## Coverage
-
-```sh
-git clone https://github.com/cobolverse/cobcov ../cobcov
-git clone https://github.com/cobolverse/cobol2rust ../cobol2rust
-git clone https://github.com/cobolverse/cobfront ../cobfront && (cd ../cobfront && cargo build --release)
-make coverage
-```
-
-Needs Rust. CI's coverage job does this for you on every PR.
+`make site` runs every command on `examples/` and writes `build/site`. Then
+`python3 -m http.server -d build/site`.
 
 ## Branches, commits, PRs
 

@@ -20,7 +20,7 @@ what, and the builder (any model) can't misunderstand it.
    people would build the same thing (inputs, outputs, every error); which
    `stable` interfaces change (that's breaking: say so); non-goals.
 4. `DESIGN.md`: components touched; any new dependency (and the exact
-   `project.yaml` change it needs); the interface (show the copybook);
+   `project.yaml` change it needs); the interface (show the command line and its output);
    alternatives rejected and why.
 5. `TEST-CASES.md`: one `TC-AREA-nnn` per behaviour and per error, boundaries
    on both sides, plus properties.

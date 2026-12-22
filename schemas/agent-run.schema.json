@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cobolverse/cob_template/schemas/agent-run.schema.json",
+  "$id": "https://github.com/cobolverse/corn/schemas/agent-run.schema.json",
   "title": "Agent run report",
   "description": "What an agent did in one task: who, what, which commands, which checks, which approvals (docs/OBSERVABILITY.md).",
   "type": "object",

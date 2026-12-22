@@ -5,7 +5,7 @@ the agent did. Every agent PR carries a run report in `agent-runs/`.
 
 ## The report
 
-`make report AGENT="Claude Code" MODEL=claude-opus-5-5 TASK="fix 19-digit numbers"`
+`make report AGENT="Claude Code" MODEL=claude-opus-5-6 TASK="fix stale recordings"`
 writes `agent-runs/<date>-<slug>.json`, valid against
 `schemas/agent-run.schema.json`:
 
@@ -17,7 +17,7 @@ writes `agent-runs/<date>-<slug>.json`, valid against
 | `started_from`, `head_at_report` | commits | git |
 | `files_modified` | every file changed or added | git |
 | `commands` | every shell command, in order | `build/agent-commands.jsonl` (Claude Code hook) |
-| `checks.validate`, `checks.tests`, `checks.mutation` | what ran and the results | `build/` |
+| `checks.validate`, `checks.tests` | what ran and the results | `build/` |
 | `permissions` | elevated permissions used | `COB_ALLOW_PROTECTED` |
 | `approvals` | human approvals relied on | `APPROVALS="@iladin: change ci.yml"` |
 | `limitations` | what wasn't done or checked | `LIMITATIONS="a; b"` |
