@@ -14,6 +14,8 @@ corn new shop && cd shop && corn ci
 
 See every command run: <https://cobolverse.github.io/corn/>
 
+[![corn: an ear of corn with a command on every kernel](site/og.png)](https://cobolverse.github.io/corn/)
+
 ## What it does
 
 corn has no compiler, test runner or debugger of its own. It fetches the
