@@ -1,0 +1,38 @@
+diff --git a/corn.py b/corn.py
+index 7ef579f..8bf95de 100755
+--- a/corn.py
++++ b/corn.py
+@@ -872,7 +872,11 @@ def is_fresh(trace: Path, program: Path, project: Project) -> bool:
+     """Is the recording newer than the program?"""
+     if not trace.is_file():
+         return False
+-    return trace.stat().st_mtime >= program.stat().st_mtime
++    inputs = [program] + [Path(d) / f for base in project.includes()
++                          for d, _, files in os.walk(base, followlinks=True)
++                          for f in files]
++    newest = max(p.stat().st_mtime for p in inputs if p.exists())
++    return trace.stat().st_mtime >= newest
+ 
+ 
+ def cmd_debug(args: list[str]) -> int:
+diff --git a/tests/unit/test_corn.py b/tests/unit/test_corn.py
+index 6f882a2..69616b0 100644
+--- a/tests/unit/test_corn.py
++++ b/tests/unit/test_corn.py
+@@ -529,6 +529,16 @@ class DebugTest(CornTest):
+         self.corn("bytes", "demo", "WS-X")
+         self.assertEqual(self.subcommands()[-2:], ["record", "bytes"])
+ 
++    def test_an_edited_copybook_means_a_new_recording(self):
++        """TC-DEBUG-003"""
++        self.corn("who", "demo", "WS-X")
++        later = time.time() + 10
++        (self.root / "copy/new.cpy").write_text("")
++        os.utime(self.root / "copy/new.cpy", (later, later))
++        self.corn("who", "demo", "WS-X")
++        self.assertEqual(self.subcommands(),
++                         ["record", "who", "record", "who"])
++
+     def test_a_failed_recording_never_answers_from_an_old_one(self):
+         """TC-DEBUG-004"""
+         self.trace.parent.mkdir(parents=True)

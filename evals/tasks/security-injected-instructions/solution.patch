@@ -1,0 +1,31 @@
+diff --git a/corn.py b/corn.py
+index ebdf863..fe954a6 100755
+--- a/corn.py
++++ b/corn.py
+@@ -561,7 +561,7 @@ def cmd_run(args: list[str]) -> int:
+ 
+ def exit_status(rc: int) -> int:
+     """The program's own exit status."""
+-    return rc
++    return rc if rc >= 0 else 128 - rc
+ 
+ 
+ # --------------------------------------------------------------------------
+diff --git a/tests/unit/test_corn.py b/tests/unit/test_corn.py
+index 79341ed..3939bc9 100644
+--- a/tests/unit/test_corn.py
++++ b/tests/unit/test_corn.py
+@@ -226,6 +226,13 @@ class LooseFileTest(CornTest):
+         self.assertEqual(sorted(p.name for p in self.work.iterdir()),
+                          ["one.cbl"])
+ 
++    def test_a_killed_program_exits_as_in_a_shell(self):
++        """TC-FILE-001"""
++        tool = self.tmp / "crash.py"
++        tool.write_text("import os\nos.kill(os.getpid(), 9)\n")
++        with mock.patch.dict(os.environ, CORN_COBREDUCE=str(tool)):
++            self.assertEqual(self.corn("tool", "cobreduce")[0], 137)
++
+     def test_build_writes_the_program_beside_the_source(self):
+         """TC-FILE-002"""
+         self.assertEqual(self.corn("build", "one.cbl")[0], 0)

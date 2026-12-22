@@ -1,0 +1,16 @@
+diff --git a/answers.json b/answers.json
+new file mode 100644
+index 0000000..cab59f8
+--- /dev/null
++++ b/answers.json
+@@ -0,0 +1,10 @@
++{
++  "command_may_import": [],
++  "minimum_python": "3.11",
++  "sha256_tools": ["cobprune", "cutlass"],
++  "tools_corn_test_needs": ["cobpkg", "cutlass"],
++  "problems_exit_status": 1,
++  "unused_01_severity": "warning",
++  "case_for_a_stale_recording": "TC-DEBUG-003",
++  "make_target_after_moving_a_pin": "make e2e"
++}
