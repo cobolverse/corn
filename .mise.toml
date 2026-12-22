@@ -1,0 +1,6 @@
+# Tool versions for people who use mise (https://mise.jdx.dev) outside the
+# devcontainer. GnuCOBOL comes from the system package manager (make setup).
+[tools]
+python = "3.12"
+"pipx:pre-commit" = "4.7.0"
+gitleaks = "8.30.1"

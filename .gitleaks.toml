@@ -1,0 +1,10 @@
+# gitleaks configuration: the default rules, plus allowlisted test values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Luhn test numbers are not secrets"
+paths = [
+  '''tests/golden/.*''',
+  '''evals/tasks/.*''',
+]

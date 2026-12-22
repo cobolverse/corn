@@ -1,0 +1,125 @@
+# CI is the authority: an agent (or a person) can say a change works; these
+# jobs show it. Every job runs a make target, so anyone can run the same
+# check locally. The ruleset (.github/rulesets/main.json) makes the jobs
+# marked "required" block merging.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APT_PACKAGES: gnucobol3 python3-yaml python3-jsonschema shellcheck
+
+jobs:
+  validate:  # required
+    name: validate (format, lint, architecture, specs, standard, build, test)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT_PACKAGES
+      - name: make validate
+        run: make validate
+      - name: Summary
+        if: always()
+        run: python3 tools/ci_summary.py >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results
+          path: |
+            build/test-results/
+            build/validate.json
+            build/architecture.json
+
+  mutation:  # required
+    name: mutation (tests catch wrong code)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT_PACKAGES
+      - name: make mutation
+        run: make mutation
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation
+          path: build/mutation.json
+
+  coverage:
+    name: coverage (cobcov)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT_PACKAGES
+      - uses: cobolverse/cobcov@8331f907cb3c8b02685600354773be594076d9ba # main 2026-12-19
+        with:
+          cutlass: "false"   # this repo vendors cutlass
+      - name: make coverage
+        run: make coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: build/coverage/
+
+  evals:
+    name: agent evals still valid
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT_PACKAGES
+      - name: make eval-selfcheck
+        run: make eval-selfcheck
+
+  pull-request:  # required
+    name: pull request (title, protected paths, agent report)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml python3-jsonschema
+      - name: Conventional Commits title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/check_pr.py title "$TITLE"
+      - name: Protected paths need a maintainer's label
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: python3 tools/check_pr.py protected "$BASE" "$LABELS"
+      - name: Agent run reports are valid
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/agent_report.py check --base "$BASE"

@@ -1,0 +1,28 @@
+       TESTSUITE "Popcorn till"
+       PROGRAM "../bin/popcorn.cbl"
+
+       BEFORE-EACH
+           MOVE 0 TO WS-TILL
+
+       TESTCASE "nine small boxes are full price"
+           MOVE "SMALL" TO WS-SIZE
+           MOVE 9 TO WS-BOXES
+           PERFORM RING-UP
+           EXPECT WS-TILL TO BE 22.50
+
+       TESTCASE "ten boxes get 10 percent off"
+           MOVE "LARGE" TO WS-SIZE
+           MOVE 10 TO WS-BOXES
+           PERFORM RING-UP
+           EXPECT WS-TILL TO BE 36.00
+
+       TESTCASE "a refund takes one box out of the till"
+           MOVE 100 TO WS-TILL
+           MOVE "LARGE" TO WS-SIZE
+           PERFORM REFUND-ONE-BOX
+           EXPECT WS-TILL TO BE 96.00
+
+       TESTCASE "a size that isn't on the menu costs nothing"
+           MOVE "BUCKET" TO WS-SIZE
+           PERFORM FIND-PRICE
+           EXPECT WS-PRICE TO BE 0

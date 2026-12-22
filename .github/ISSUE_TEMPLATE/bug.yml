@@ -1,0 +1,21 @@
+name: Bug report
+description: Something does what the spec says it shouldn't
+labels: [bug]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The smallest input and command that shows it.
+      placeholder: echo 4539148803436467 | build/cardchk
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected, and actual
+      description: What the spec (specs/implemented/...) says should happen, and what happened.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit

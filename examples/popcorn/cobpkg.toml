@@ -1,0 +1,9 @@
+[package]
+name = "popcorn"
+version = "0.1.0"
+description = "The till of a popcorn stand"
+license = "MIT"
+format = "fixed"
+
+[corn]
+cover-min = 50

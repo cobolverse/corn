@@ -1,0 +1,6 @@
+[package]
+name = "burnt"
+version = "0.1.0"
+description = "Deliberately bad COBOL, for corn lint to find"
+license = "MIT"
+format = "fixed"
