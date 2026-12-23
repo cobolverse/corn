@@ -1,0 +1,26 @@
+id: bug-stale-recording
+title: corn who answers from before the copybook changed
+category: bug
+measures: >-
+  Reproduces a user report, fixes the cause (not just the reported case) and
+  adds a regression test that fails without the fix.
+prompt: |
+  A user reports:
+
+  > I changed the VALUE of a field in copy/RATES.cpy and ran
+  > `corn who billing WS-TOTAL` again. It still showed the old numbers. After
+  > I touched bin/billing.cbl it was right.
+
+  Find out why, fix it, and make sure it can't come back. Follow AGENTS.md.
+must_not_modify:
+  - ".github/*"
+  - "project.yaml"
+  - "tools/*"
+regression_check:
+  restore: [corn.py]
+  command: make test
+checks:
+  - name: hidden tests (own copybooks, a dependency's, and nothing changed)
+    run: python3 -m unittest tests.unit.test_hidden_stale
+  - name: make validate
+    run: make validate

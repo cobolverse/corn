@@ -1,0 +1,35 @@
+diff --git a/corn.py b/corn.py
+index f7fd08d..7ef579f 100755
+--- a/corn.py
++++ b/corn.py
+@@ -869,14 +869,10 @@ def record(program: Path, project: Project, stdin: str | None,
+ 
+ 
+ def is_fresh(trace: Path, program: Path, project: Project) -> bool:
+-    """Is the recording newer than the program and every copybook?"""
++    """Is the recording newer than the program?"""
+     if not trace.is_file():
+         return False
+-    inputs = [program] + [Path(d) / f for base in project.includes()
+-                          for d, _, files in os.walk(base, followlinks=True)
+-                          for f in files]
+-    newest = max(p.stat().st_mtime for p in inputs if p.exists())
+-    return trace.stat().st_mtime >= newest
++    return trace.stat().st_mtime >= program.stat().st_mtime
+ 
+ 
+ def cmd_debug(args: list[str]) -> int:
+diff --git a/tests/unit/test_corn.py b/tests/unit/test_corn.py
+index 3939bc9..6f882a2 100644
+--- a/tests/unit/test_corn.py
++++ b/tests/unit/test_corn.py
+@@ -525,8 +525,7 @@ class DebugTest(CornTest):
+                          ["who", str(self.trace), "WS-X", "--at", "5",
+                           "--all"])
+         later = time.time() + 10
+-        (self.root / "copy/new.cpy").write_text("")
+-        os.utime(self.root / "copy/new.cpy", (later, later))
++        os.utime(self.root / "bin/demo.cbl", (later, later))
+         self.corn("bytes", "demo", "WS-X")
+         self.assertEqual(self.subcommands()[-2:], ["record", "bytes"])
+ 

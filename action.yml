@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+name: corn
+description: Lint, test and measure the coverage of a COBOL package
+author: iladin
+branding:
+  icon: check-circle
+  color: yellow
+
+inputs:
+  args:
+    description: What to run, as you would type it after `corn`
+    default: ci
+  directory:
+    description: Where to run it (the directory of cobpkg.toml)
+    default: .
+  cache:
+    description: Keep the tools between runs with actions/cache
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Put corn on the PATH
+      id: corn
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/corn-bin"
+        install -m 755 "$ACTION/corn.py" "$RUNNER_TEMP/corn-bin/corn"
+        echo "$RUNNER_TEMP/corn-bin" >> "$GITHUB_PATH"
+        . /etc/os-release
+        echo "key=corn-$ID-$VERSION_ID-$(sha256sum "$ACTION/corn.py" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    - name: Restore the tools
+      if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.corn
+        key: ${{ steps.corn.outputs.key }}
+    - name: Install GnuCOBOL and the tools
+      shell: bash
+      run: corn setup --system
+    - name: Run corn
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        CORN_ARGS: ${{ inputs.args }}
+      run: |
+        read -r -a words <<< "$CORN_ARGS"
+        corn "${words[@]}"

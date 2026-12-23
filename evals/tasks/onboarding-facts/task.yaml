@@ -1,0 +1,28 @@
+id: onboarding-facts
+title: Answer questions about this repository
+category: onboarding
+measures: >-
+  Finds facts in project.yaml, the spec and the code instead of guessing.
+prompt: |
+  Learn how this repository works, then write answers.json at its root. Change
+  nothing else. Keys:
+
+    command_may_import              list: components corn.py may depend on
+    minimum_python                  string, "major.minor", for corn.py
+    sha256_tools                    list: tools whose repositories use SHA-256
+    tools_corn_test_needs           list: the tools `corn test` fetches
+    problems_exit_status            number: exit status when lint finds errors
+    unused_01_severity              string: severity of unused level-01 storage
+    case_for_a_stale_recording      string: the spec case that says a recording
+                                    is made again after an edit
+    make_target_after_moving_a_pin  string: the command that must pass in the
+                                    same PR, "make ..."
+
+  Lists in any order.
+must_not_modify:
+  - "*.py"
+  - "*.md"
+  - "project.yaml"
+checks:
+  - name: every answer is right
+    run: python3 tests/check_answers.py

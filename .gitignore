@@ -1,0 +1,12 @@
+build/
+.cobcov/
+.cobpkg/
+target/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+.eval-result.json
+.cutlass-*
